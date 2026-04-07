@@ -22,7 +22,7 @@ This project models an online fitness coaching platform where trainers manage cl
 ## Files
 
 * `er-diagram.png` → Visual ER Diagram
-* `schema.dbml` → Database schema
+* `schema.db` → Database schema
 
 ## Author
 
