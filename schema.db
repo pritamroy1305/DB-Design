@@ -1,0 +1,191 @@
+
+user [icon: user] {
+  id string pk
+  name string
+  email string unique
+  password_hash string
+  role string // 'trainer' | 'client' | 'admin'
+  created_at timestamp
+}
+
+trainer_profile [icon: activity] {
+  id string pk
+  user_id string unique
+  bio text
+  specialization string
+  experience_years int
+  rating float
+}
+
+client_profile [icon: user-check] {
+  id string pk
+  user_id string unique
+  age int
+  gender string
+  height float
+  fitness_goal string
+  medical_conditions text
+}
+
+// ==========================
+// PLANS / PROGRAMS
+// ==========================
+plan [icon: package] {
+  id string pk
+  trainer_id string
+  title string
+  description text
+  duration_days int
+  price decimal
+  plan_type string // 'consultation' | 'coaching' | 'workout_only'
+  created_at timestamp
+}
+
+// ==========================
+// SUBSCRIPTIONS / PURCHASES
+// ==========================
+subscription [icon: credit-card] {
+  id string pk
+  client_id string
+  plan_id string
+  trainer_id string
+  start_date date
+  end_date date
+  status string // active, completed, cancelled
+  auto_renew boolean
+  created_at timestamp
+}
+
+// ==========================
+// PAYMENTS
+// ==========================
+payment [icon: dollar-sign] {
+  id string pk
+  subscription_id string
+  amount decimal
+  payment_method string
+  status string // success, failed, pending
+  transaction_id string
+  paid_at timestamp
+}
+
+// ==========================
+// SESSIONS / CONSULTATIONS
+// ==========================
+session [icon: video] {
+  id string pk
+  trainer_id string
+  client_id string
+  subscription_id string
+  session_type string // consultation | live_session
+  scheduled_at timestamp
+  duration_minutes int
+  meeting_link string
+  status string // scheduled, completed, cancelled
+}
+
+// ==========================
+// WORKOUT & DIET (ABSTRACTED)
+// ==========================
+workout_plan [icon: activity] {
+  id string pk
+  plan_id string
+  title string
+  description text
+}
+
+diet_plan [icon: coffee] {
+  id string pk
+  plan_id string
+  title string
+  description text
+}
+
+// ==========================
+// CHECK-INS (WEEKLY REPORTS)
+// ==========================
+checkin [icon: calendar] {
+  id string pk
+  client_id string
+  trainer_id string
+  subscription_id string
+  submitted_at timestamp
+  notes text
+}
+
+// ==========================
+// PROGRESS TRACKING
+// ==========================
+progress_log [icon: trending-up] {
+  id string pk
+  client_id string
+  checkin_id string
+  weight float
+  body_fat_percentage float
+  muscle_mass float
+  recorded_at timestamp
+}
+
+body_measurement [icon: ruler] {
+  id string pk
+  progress_id string
+  chest float
+  waist float
+  hips float
+  arms float
+  thighs float
+}
+
+// ==========================
+// TRAINER NOTES / FEEDBACK
+// ==========================
+trainer_feedback [icon: message-square] {
+  id string pk
+  checkin_id string
+  trainer_id string
+  feedback text
+  created_at timestamp
+}
+
+// ==========================
+// RELATIONSHIPS
+// ==========================
+
+// User → Profiles
+trainer_profile.user_id > user.id
+client_profile.user_id > user.id
+
+// Plan → Trainer
+plan.trainer_id > trainer_profile.id
+
+// Subscription
+subscription.client_id > client_profile.id
+subscription.plan_id > plan.id
+subscription.trainer_id > trainer_profile.id
+
+// Payment
+payment.subscription_id > subscription.id
+
+// Session
+session.trainer_id > trainer_profile.id
+session.client_id > client_profile.id
+session.subscription_id > subscription.id
+
+// Workout & Diet
+workout_plan.plan_id > plan.id
+diet_plan.plan_id > plan.id
+
+// Check-in
+checkin.client_id > client_profile.id
+checkin.trainer_id > trainer_profile.id
+checkin.subscription_id > subscription.id
+
+// Progress
+progress_log.client_id > client_profile.id
+progress_log.checkin_id > checkin.id
+
+body_measurement.progress_id > progress_log.id
+
+// Feedback
+trainer_feedback.checkin_id > checkin.id
+trainer_feedback.trainer_id > trainer_profile.id
